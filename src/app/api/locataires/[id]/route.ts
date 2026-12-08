@@ -49,7 +49,19 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     const { id } = await params;
     const locataire = await prisma.locataire.findUnique({ where: { id } });
     if (!locataire) return NextResponse.json({ error: "Locataire introuvable" }, { status: 404 });
+
+    // Cascade delete: historique → documents → paiements → locataire
+    const paiements = await prisma.paiement.findMany({ where: { locataireId: id }, select: { id: true } });
+    const paiementIds = paiements.map((p) => p.id);
+
+    if (paiementIds.length > 0) {
+      await prisma.historique.deleteMany({ where: { paiementId: { in: paiementIds } } });
+      await prisma.document.deleteMany({ where: { paiementId: { in: paiementIds } } });
+    }
+    await prisma.document.deleteMany({ where: { locataireId: id } });
+    await prisma.paiement.deleteMany({ where: { locataireId: id } });
     await prisma.locataire.delete({ where: { id } });
+
     if (locataire.statut === "ACTIF") {
       await prisma.logement.update({ where: { id: locataire.logementId }, data: { statut: "LIBRE" } });
     }

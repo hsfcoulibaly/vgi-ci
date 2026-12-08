@@ -28,7 +28,7 @@ interface DashboardData {
     id: string; montant: number; datePaiement: string;
     moisConcerne: string; modePaiement: string; statut: string;
     locataire: { nom: string };
-    logement: { numero: string; immeuble: { nom: string } };
+    logement: { nom?: string; numero: string; immeuble?: { nom: string } | null };
     agent: { name: string };
   }[];
 }
@@ -218,7 +218,7 @@ export default function DashboardPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="font-medium text-sm truncate">{p.locataire.nom}</p>
-                        <p className="text-xs text-gray-400 truncate">{p.logement.immeuble.nom} · {p.logement.numero} · {labelMoisConcerne(p.moisConcerne)}</p>
+                        <p className="text-xs text-gray-400 truncate">{p.logement.immeuble?.nom ?? p.logement.nom ?? ""} · {p.logement.numero} · {labelMoisConcerne(p.moisConcerne)}</p>
                       </div>
                     </div>
                     <div className="text-right flex-shrink-0 ml-3">

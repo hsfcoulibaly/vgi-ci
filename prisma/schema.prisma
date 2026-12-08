@@ -40,9 +40,11 @@ model Immeuble {
 
 model Logement {
   id           String   @id @default(cuid())
+  nom          String?
   numero       String
   type         String
   etage        String?
+  adresse      String?
   loyer        Float
   caution      Float    @default(0)
   statut       String   @default("LIBRE")
@@ -50,8 +52,8 @@ model Logement {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  immeuble   Immeuble  @relation(fields: [immeubleId], references: [id])
-  immeubleId String
+  immeuble   Immeuble?  @relation(fields: [immeubleId], references: [id])
+  immeubleId String?
 
   locataires Locataire[]
   paiements  Paiement[]
@@ -84,6 +86,7 @@ model Locataire {
 
 model Paiement {
   id            String   @id @default(cuid())
+  receiptNumber String?
   moisConcerne  String
   montant       Float
   montantDu     Float

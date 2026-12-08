@@ -40,6 +40,7 @@ export const STATUTS_PAIEMENT: Record<string, string> = {
 export const TYPES_LOGEMENT: Record<string, string> = {
   APPARTEMENT: "Appartement",
   STUDIO: "Studio",
+  VILLA: "Villa",
   MAGASIN: "Magasin",
   BUREAU: "Bureau",
   CHAMBRE: "Chambre",

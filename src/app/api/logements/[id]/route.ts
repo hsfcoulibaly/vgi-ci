@@ -16,10 +16,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (auth.error) return auth.error;
   try {
     const { id } = await params;
-    const { numero, type, etage, loyer, caution, statut, immeubleId } = await req.json();
+    const { nom, numero, type, etage, adresse, loyer, caution, statut, immeubleId } = await req.json();
     const logement = await prisma.logement.update({
       where: { id },
-      data: { numero, type, etage, loyer: Number(loyer), caution: Number(caution), statut, immeubleId },
+      data: { nom: nom || null, numero, type, etage: etage || null, adresse: adresse || null, loyer: Number(loyer), caution: Number(caution), statut, immeubleId: immeubleId || null },
     });
     return NextResponse.json(logement);
   } catch (err) {

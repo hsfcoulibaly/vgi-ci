@@ -13,9 +13,9 @@ import { formatMontant, TYPES_LOGEMENT, STATUTS_LOGEMENT } from "@/lib/format";
 
 interface Immeuble { id: string; nom: string }
 interface Logement {
-  id: string; numero: string; type: string; etage?: string;
+  id: string; nom?: string; numero: string; type: string; etage?: string; adresse?: string;
   loyer: number; caution: number; statut: string;
-  immeuble: { id: string; nom: string };
+  immeuble: { id: string; nom: string } | null;
   locataires: { nom: string; telephone: string }[];
 }
 
@@ -25,7 +25,8 @@ const statusColors: Record<string, string> = {
   TRAVAUX: "bg-yellow-100 text-yellow-800",
 };
 
-const emptyForm = { numero: "", type: "APPARTEMENT", etage: "", loyer: "", caution: "", statut: "LIBRE", immeubleId: "" };
+const emptyForm = { nom: "", numero: "", type: "APPARTEMENT", etage: "", adresse: "", loyer: "", caution: "", statut: "LIBRE", immeubleId: "" };
+type LogementForm = typeof emptyForm;
 
 export default function LogementsPage() {
   const { data: session } = useSession();
@@ -40,7 +41,8 @@ export default function LogementsPage() {
   const [deleteItem, setDeleteItem] = useState<Logement | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [filtreStatut, setFiltreStatut] = useState("TOUS");
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState<LogementForm>(emptyForm);
+  const isStandalone = !form.immeubleId;
 
   const load = async () => {
     await Promise.all([
@@ -61,7 +63,7 @@ export default function LogementsPage() {
 
   function openEdit(log: Logement) {
     setEditItem(log);
-    setForm({ numero: log.numero, type: log.type, etage: log.etage ?? "", loyer: String(log.loyer), caution: String(log.caution), statut: log.statut, immeubleId: log.immeuble.id });
+    setForm({ nom: log.nom ?? "", numero: log.numero, type: log.type, etage: log.etage ?? "", adresse: log.adresse ?? "", loyer: String(log.loyer), caution: String(log.caution), statut: log.statut, immeubleId: log.immeuble?.id ?? "" });
     setErreur("");
     setOpen(true);
   }
@@ -113,21 +115,34 @@ export default function LogementsPage() {
           <DialogHeader><DialogTitle>{editItem ? "Modifier le logement" : "Ajouter un logement"}</DialogTitle></DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-3 mt-2">
             <div className="space-y-1">
-              <Label>Immeuble</Label>
-              <Select value={form.immeubleId} onValueChange={(v) => v && setForm({ ...form, immeubleId: v })}>
+              <Label>Immeuble <span className="text-gray-400 font-normal">(laisser vide pour villa / appartement isolé)</span></Label>
+              <Select value={form.immeubleId} onValueChange={(v) => setForm({ ...form, immeubleId: v ?? "" })}>
                 <SelectTrigger>
                   <span className={form.immeubleId ? "" : "text-gray-400"}>
-                    {form.immeubleId ? immeubles.find(i => i.id === form.immeubleId)?.nom : "Choisir un immeuble"}
+                    {form.immeubleId ? immeubles.find(i => i.id === form.immeubleId)?.nom : "Aucun immeuble (bien isolé)"}
                   </span>
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="">— Bien isolé (villa, appt, magasin…)</SelectItem>
                   {immeubles.map((i) => <SelectItem key={i.id} value={i.id}>{i.nom}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
+            {isStandalone && (
+              <>
+                <div className="space-y-1">
+                  <Label>Nom du bien</Label>
+                  <Input value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} placeholder="Villa Cocody, Apt Plateau..." required={isStandalone} />
+                </div>
+                <div className="space-y-1">
+                  <Label>Adresse</Label>
+                  <Input value={form.adresse} onChange={(e) => setForm({ ...form, adresse: e.target.value })} placeholder="Quartier, commune..." />
+                </div>
+              </>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label>Numéro</Label>
+                <Label>Numéro / Référence</Label>
                 <Input value={form.numero} onChange={(e) => setForm({ ...form, numero: e.target.value })} placeholder="A1" required />
               </div>
               <div className="space-y-1">
@@ -182,7 +197,7 @@ export default function LogementsPage() {
         <DialogContent className="max-w-sm">
           <DialogHeader><DialogTitle>Supprimer ce logement ?</DialogTitle></DialogHeader>
           <p className="text-sm text-gray-600 mt-1">
-            Logement <span className="font-semibold">{deleteItem?.numero}</span> — {deleteItem?.immeuble.nom}. Action irréversible.
+            Logement <span className="font-semibold">{deleteItem?.numero}</span> — {deleteItem?.immeuble?.nom ?? deleteItem?.nom ?? "Bien isolé"}. Action irréversible.
           </p>
           <p className="text-xs text-orange-600 mt-1">La suppression échouera si un locataire actif occupe ce logement.</p>
           <div className="flex justify-end gap-2 mt-4">
@@ -225,7 +240,8 @@ export default function LogementsPage() {
                   )}
                 </div>
               </div>
-              <p className="text-sm text-gray-500">{log.immeuble.nom}{log.etage ? ` · ${log.etage}` : ""}</p>
+              <p className="text-sm text-gray-500">{log.immeuble?.nom ?? log.nom ?? "Bien isolé"}{log.etage ? ` · ${log.etage}` : ""}</p>
+              {log.adresse && <p className="text-xs text-gray-400">{log.adresse}</p>}
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Loyer</span>
                 <span className="font-semibold text-green-700">{formatMontant(log.loyer)}</span>

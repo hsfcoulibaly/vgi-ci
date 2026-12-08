@@ -11,12 +11,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Plus, Users, Phone, Search, Pencil, Trash2 } from "lucide-react";
 import { formatMontant, formatDate, STATUTS_LOCATAIRE } from "@/lib/format";
 
-interface Logement { id: string; numero: string; statut: string; loyer?: number; immeuble: { nom: string } }
+interface Logement { id: string; nom?: string; numero: string; statut: string; loyer?: number; immeuble?: { nom: string } | null }
 interface Locataire {
   id: string; nom: string; telephone: string; email?: string; whatsapp?: string;
   pieceIdentite?: string; contactUrgence?: string;
   dateEntree: string; loyer: number; caution: number; statut: string;
-  logement: { id: string; numero: string; immeuble: { nom: string } };
+  logement: { id: string; nom?: string; numero: string; immeuble?: { nom: string } | null };
   paiements: { montant: number; datePaiement: string }[];
 }
 
@@ -135,13 +135,13 @@ export default function LocatairesPage() {
                   <SelectTrigger>
                     <span className={form.logementId ? "" : "text-gray-400"}>
                       {form.logementId
-                        ? (() => { const l = logements.find(x => x.id === form.logementId); return l ? `${l.immeuble.nom} · ${l.numero}` : ""; })()
+                        ? (() => { const l = logements.find(x => x.id === form.logementId); return l ? `${l.immeuble?.nom ?? l.nom ?? "Bien isolé"} · ${l.numero}` : ""; })()
                         : "Choisir un logement libre"}
                     </span>
                   </SelectTrigger>
                   <SelectContent>
                     {logementsLibres.map((l) => (
-                      <SelectItem key={l.id} value={l.id}>{l.immeuble.nom} · {l.numero}</SelectItem>
+                      <SelectItem key={l.id} value={l.id}>{l.immeuble?.nom ?? l.nom ?? "Bien isolé"} · {l.numero}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -235,7 +235,7 @@ export default function LocatairesPage() {
                   </div>
                   <div>
                     <p className="font-semibold text-sm leading-tight">{loc.nom}</p>
-                    <p className="text-xs text-gray-400">{loc.logement.immeuble.nom} · {loc.logement.numero}</p>
+                    <p className="text-xs text-gray-400">{loc.logement.immeuble?.nom ?? loc.logement.nom ?? "Bien isolé"} · {loc.logement.numero}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">

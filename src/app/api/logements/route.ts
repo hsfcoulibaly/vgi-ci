@@ -14,7 +14,7 @@ export async function GET(req: Request) {
     const logements = await prisma.logement.findMany({
       where: immeubleId ? { immeubleId } : undefined,
       include: {
-        immeuble: { select: { nom: true } },
+        immeuble: { select: { id: true, nom: true } },
         locataires: { where: { statut: "ACTIF" }, select: { nom: true, telephone: true } },
       },
       orderBy: { numero: "asc" },
@@ -35,8 +35,10 @@ export async function POST(req: Request) {
 
   try {
     const data = await req.json();
-    const { numero, type, etage, loyer, caution, immeubleId } = data;
-    const logement = await prisma.logement.create({ data: { numero, type, etage, loyer, caution, immeubleId } });
+    const { nom, numero, type, etage, adresse, loyer, caution, immeubleId } = data;
+    const logement = await prisma.logement.create({
+      data: { nom: nom || null, numero, type, etage: etage || null, adresse: adresse || null, loyer, caution, immeubleId: immeubleId || null },
+    });
     return NextResponse.json(logement, { status: 201 });
   } catch (err) {
     console.error("[POST /api/logements]", err);

@@ -10,7 +10,7 @@ import { FileText, Trash2, ExternalLink, Upload, FolderOpen } from "lucide-react
 import { formatDate } from "@/lib/format";
 import { DocumentUploader, DocumentIcon, TYPES_DOC_LABELS } from "@/components/document-uploader";
 
-interface Locataire { id: string; nom: string; logement: { numero: string; immeuble: { nom: string } } }
+interface Locataire { id: string; nom: string; logement: { nom?: string; numero: string; immeuble?: { nom: string } | null } }
 interface Immeuble { id: string; nom: string }
 interface Doc {
   id: string; nom: string; type: string; url: string; publicId?: string; createdAt: string;
@@ -67,7 +67,7 @@ export default function DocumentsPage() {
   const getEntityLabel = (doc: Doc) => {
     if (doc.locataireId) {
       const l = locataires.find(x => x.id === doc.locataireId);
-      return l ? `${l.nom} · ${l.logement.immeuble.nom} ${l.logement.numero}` : "Locataire";
+      return l ? `${l.nom} · ${l.logement.immeuble?.nom ?? l.logement.nom ?? ""} ${l.logement.numero}` : "Locataire";
     }
     if (doc.immeubleId) {
       const i = immeubles.find(x => x.id === doc.immeubleId);
@@ -123,7 +123,7 @@ export default function DocumentsPage() {
                   <span className={selectedId ? "" : "text-gray-400"}>
                     {selectedId
                       ? entityType === "locataire"
-                        ? (() => { const l = locataires.find(x => x.id === selectedId); return l ? `${l.nom} · ${l.logement.immeuble.nom} ${l.logement.numero}` : ""; })()
+                        ? (() => { const l = locataires.find(x => x.id === selectedId); return l ? `${l.nom} · ${l.logement.immeuble?.nom ?? l.logement.nom ?? ""} ${l.logement.numero}` : ""; })()
                         : immeubles.find(x => x.id === selectedId)?.nom
                       : `Choisir un ${entityType}`}
                   </span>
@@ -132,7 +132,7 @@ export default function DocumentsPage() {
                   {(entityType === "locataire" ? locataires : immeubles).map((item) => (
                     <SelectItem key={item.id} value={item.id}>
                       {entityType === "locataire"
-                        ? `${(item as Locataire).nom} · ${(item as Locataire).logement.immeuble.nom} ${(item as Locataire).logement.numero}`
+                        ? `${(item as Locataire).nom} · ${(item as Locataire).logement.immeuble?.nom ?? (item as Locataire).logement.nom ?? ""} ${(item as Locataire).logement.numero}`
                         : (item as Immeuble).nom}
                     </SelectItem>
                   ))}

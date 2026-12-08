@@ -11,14 +11,16 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const statut = searchParams.get("statut");
     const q = searchParams.get("q");
+    const immeubleId = searchParams.get("immeubleId");
 
     const locataires = await prisma.locataire.findMany({
       where: {
         ...(statut ? { statut } : {}),
         ...(q ? { OR: [{ nom: { contains: q } }, { telephone: { contains: q } }] } : {}),
+        ...(immeubleId ? { logement: { immeubleId } } : {}),
       },
       include: {
-        logement: { include: { immeuble: { select: { nom: true } } } },
+        logement: { include: { immeuble: { select: { id: true, nom: true } } } },
         paiements: { orderBy: { datePaiement: "desc" }, take: 1 },
       },
       orderBy: { nom: "asc" },

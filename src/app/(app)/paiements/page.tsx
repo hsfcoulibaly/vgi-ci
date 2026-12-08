@@ -15,13 +15,13 @@ import { generateRecuPDF, PaiementPDF } from "@/lib/pdf";
 
 interface Locataire {
   id: string; nom: string; loyer: number;
-  logement: { id: string; numero: string; immeuble: { nom: string } };
+  logement: { id: string; nom?: string; numero: string; immeuble?: { nom: string } | null };
 }
 interface Paiement {
-  id: string; moisConcerne: string; montant: number; montantDu: number;
+  id: string; receiptNumber?: string; moisConcerne: string; montant: number; montantDu: number;
   datePaiement: string; modePaiement: string; statut: string; commentaire?: string; reference?: string;
   locataire: { nom: string };
-  logement: { numero: string; immeuble: { nom: string } };
+  logement: { nom?: string; numero: string; immeuble?: { nom: string } | null };
   agent: { name: string };
 }
 
@@ -153,13 +153,13 @@ export default function PaiementsPage() {
                   <SelectTrigger>
                     <span className={form.locataireId ? "" : "text-gray-400"}>
                       {form.locataireId
-                        ? (() => { const l = locataires.find(x => x.id === form.locataireId); return l ? `${l.nom} · ${l.logement.immeuble.nom} ${l.logement.numero}` : ""; })()
+                        ? (() => { const l = locataires.find(x => x.id === form.locataireId); return l ? `${l.nom} · ${l.logement.immeuble?.nom ?? l.logement.nom ?? ""} ${l.logement.numero}` : ""; })()
                         : "Choisir un locataire"}
                     </span>
                   </SelectTrigger>
                   <SelectContent>
                     {locataires.map((l) => (
-                      <SelectItem key={l.id} value={l.id}>{l.nom} · {l.logement.immeuble.nom} {l.logement.numero}</SelectItem>
+                      <SelectItem key={l.id} value={l.id}>{l.nom} · {l.logement.immeuble?.nom ?? l.logement.nom ?? ""} {l.logement.numero}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -259,7 +259,7 @@ export default function PaiementsPage() {
                     <p className="font-semibold">{p.locataire.nom}</p>
                     <Badge className={statutColors[p.statut] ?? ""}>{STATUTS_PAIEMENT[p.statut]}</Badge>
                   </div>
-                  <p className="text-sm text-gray-500">{p.logement.immeuble.nom} · {p.logement.numero} · {labelMoisConcerne(p.moisConcerne)}</p>
+                  <p className="text-sm text-gray-500">{p.logement.immeuble?.nom ?? p.logement.nom ?? ""} · {p.logement.numero} · {labelMoisConcerne(p.moisConcerne)}</p>
                   <p className="text-xs text-gray-400 mt-1">{MODES_PAIEMENT[p.modePaiement]} · Par {p.agent.name} · {formatDate(p.datePaiement)}</p>
                   {p.commentaire && <p className="text-xs text-gray-400 mt-1 italic">{p.commentaire}</p>}
                 </div>

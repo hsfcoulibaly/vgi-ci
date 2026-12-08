@@ -35,7 +35,7 @@ export async function GET() {
 
     return {
       locataire: { id: loc.id, nom: loc.nom, telephone: loc.telephone },
-      immeuble: loc.logement.immeuble.nom,
+      immeuble: loc.logement.immeuble?.nom ?? loc.logement.nom ?? "",
       logement: loc.logement.numero,
       loyer: loc.loyer,
       montantPaye,
